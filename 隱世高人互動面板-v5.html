@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>隱世高人・玄幻角色面板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold-light: #f6e09c;
+      --gold-mid: #d4af37;
+      --gold-dark: #8c6a1c;
+      --jade-glow: #38e5b2;
+      --bg-night: #080b12;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-night);
+      color: #e2e8f0;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* 背景星塵與八卦旋轉陣 */
+    .bg-cosmos {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(88, 28, 135, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 80% 20%, rgba(13, 148, 136, 0.2) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(212, 175, 55, 0.12) 0%, transparent 55%),
+        linear-gradient(180deg, #070a10 0%, #0d1322 50%, #06090f 100%);
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes reverseSpin {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes pulseJade {
+      0%, 100% {
+        box-shadow: 0 0 10px rgba(56, 229, 178, 0.75), inset 0 0 8px rgba(255, 255, 255, 0.6);
+      }
+      50% {
+        box-shadow: 0 0 22px rgba(56, 229, 178, 1), 0 0 34px rgba(16, 185, 129, 0.6), inset 0 0 10px rgba(255, 255, 255, 0.85);
+      }
+    }
+
+    @keyframes shimmerGold {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .spin-slow { animation: slowSpin 90s linear infinite; }
+    .spin-reverse-slow { animation: reverseSpin 120s linear infinite; }
+    .float-anim { animation: floatSlow 4.5s ease-in-out infinite; }
+    .jade-orb { animation: pulseJade 3.2s ease-in-out infinite; }
+
+    /* 流金標題文字 */
+    .title-gold {
+      background: linear-gradient(90deg, #c99d3b 0%, #fff3c4 28%, #e5b94c 52%, #fff8dc 75%, #b58728 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerGold 8s linear infinite;
+      filter: drop-shadow(0 4px 16px rgba(212, 175, 55, 0.35));
+    }
+
+    /* 仙俠卡牌外框與光暈 */
+    .master-card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(18, 24, 38, 0.94) 0%, rgba(10, 14, 24, 0.98) 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.85), inset 0 0 24px rgba(212, 175, 55, 0.08);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .master-card::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(246, 224, 156, 0.25);
+      border-radius: 0.75rem;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .master-card:hover {
+      transform: translateY(-8px) scale(1.015);
+      border-color: rgba(246, 224, 156, 0.95);
+      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.9), 0 0 28px rgba(212, 175, 55, 0.3);
+    }
+
+    /* 狀態切換主題光暈 */
+    body[data-realm="yang"] .master-card {
+      border-color: rgba(251, 191, 36, 0.75);
+      box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.85), 0 0 24px rgba(245, 158, 11, 0.22);
+    }
+    body[data-realm="yin"] .master-card {
+      border-color: rgba(129, 140, 248, 0.7);
+      box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.85), 0 0 26px rgba(99, 102, 241, 0.24);
+    }
+    body[data-realm="harmony"] .master-card {
+      border-color: rgba(52, 211, 153, 0.8);
+      box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.85), 0 0 30px rgba(16, 185, 129, 0.26);
+    }
+
+    /* 自訂捲軸（手機橫向滑動美化） */
+    .cards-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .cards-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 999px;
+    }
+    .cards-scroll::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, #8c6a1c, #d4af37);
+      border-radius: 999px;
+    }
+
+    /* 抽籤動畫 */
+    @keyframes divinationShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-6deg); }
+      40% { transform: rotate(6deg); }
+      60% { transform: rotate(-4deg); }
+      80% { transform: rotate(4deg); }
+    }
+    .shaking {
+      animation: divinationShake 0.5s ease-in-out;
+    }
+
+    /* 進入遊戲・念系統MT模擬器 專屬念氣流光與能量脈衝特效 */
+    @keyframes nenAuraPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 18px rgba(56, 229, 178, 0.55),
+          0 0 36px rgba(20, 184, 166, 0.28),
+          inset 0 0 12px rgba(255, 255, 255, 0.45);
+      }
+      50% {
+        box-shadow:
+          0 0 28px rgba(56, 229, 178, 0.95),
+          0 0 54px rgba(16, 185, 129, 0.55),
+          0 0 76px rgba(246, 224, 156, 0.25),
+          inset 0 0 18px rgba(255, 255, 255, 0.85);
+      }
+    }
+
+    @keyframes nenSweep {
+      0% { transform: translateX(-140%) skewX(-24deg); }
+      55%, 100% { transform: translateX(260%) skewX(-24deg); }
+    }
+
+    @keyframes nenBorderSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes nenSparkFloat {
+      0%, 100% { transform: translateY(0) scale(0.8); opacity: 0.35; }
+      50% { transform: translateY(-5px) scale(1.25); opacity: 1; }
+    }
+
+    .nen-game-btn {
+      position: relative;
+      isolation: isolate;
+      animation: nenAuraPulse 2.8s ease-in-out infinite;
+    }
+
+    .nen-game-btn::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 1.08rem;
+      background: conic-gradient(from 0deg, #38e5b2, #fde68a, #2dd4bf, #38bdf8, #38e5b2);
+      z-index: -2;
+      opacity: 0.85;
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    .nen-game-btn:hover::before {
+      opacity: 1;
+      filter: blur(2px) brightness(1.2);
+    }
+
+    .nen-game-btn::after {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      border-radius: 0.95rem;
+      background: linear-gradient(115deg, #10b981 0%, #2dd4bf 45%, #34d399 75%, #6ee7b7 100%);
+      z-index: -1;
+      transition: filter 0.3s ease;
+    }
+
+    .nen-game-btn:hover::after {
+      filter: brightness(1.1);
+    }
+
+    .nen-sweep-beam {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 42%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent);
+      animation: nenSweep 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+
+    .nen-spark {
+      animation: nenSparkFloat 2.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-cosmos relative selection:bg-amber-500/30 selection:text-amber-200" data-realm="all">
+
+  <!-- 背景動態太極八卦羅盤與星塵 -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <!-- 左上巨型八卦陣 -->
+    <svg class="absolute -top-36 -left-36 w-[460px] h-[460px] opacity-[0.07] spin-slow text-amber-200" viewBox="0 0 200 200" fill="none">
+      <circle cx="100" cy="100" r="95" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3"/>
+      <circle cx="100" cy="100" r="78" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="56" stroke="currentColor" stroke-width="1"/>
+      <polygon points="100,8 165,35 192,100 165,165 100,192 35,165 8,100 35,35" stroke="currentColor" stroke-width="1.2"/>
+      <!-- 太極魚 -->
+      <path d="M100,52 A48,48 0 1,1 100,148 A24,24 0 1,1 100,100 A24,24 0 1,0 100,52 Z" fill="currentColor" opacity="0.5"/>
+      <circle cx="100" cy="76" r="6" fill="#080b12"/>
+      <circle cx="100" cy="124" r="6" fill="currentColor"/>
+    </svg>
+
+    <!-- 右上太極星軌 -->
+    <svg class="absolute -top-28 -right-28 w-[420px] h-[420px] opacity-[0.08] spin-reverse-slow text-teal-200" viewBox="0 0 200 200" fill="none">
+      <circle cx="100" cy="100" r="92" stroke="currentColor" stroke-width="1.2"/>
+      <circle cx="100" cy="100" r="70" stroke="currentColor" stroke-width="0.8" stroke-dasharray="6 4"/>
+      <path d="M100,40 A60,60 0 1,0 100,160 A30,30 0 1,0 100,100 A30,30 0 1,1 100,40 Z" fill="currentColor" opacity="0.45"/>
+      <circle cx="100" cy="70" r="7" fill="currentColor"/>
+      <circle cx="100" cy="130" r="7" fill="#080b12"/>
+    </svg>
+
+    <!-- 動態星點畫布 -->
+    <canvas id="starfieldCanvas" class="w-full h-full opacity-65"></canvas>
+  </div>
+
+  <!-- 主容器 -->
+  <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+    <!-- 頂部標題與控制台 -->
+    <header class="text-center mb-8 sm:mb-10">
+      <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-amber-400/30 bg-slate-900/60 backdrop-blur-md text-xs sm:text-sm text-amber-200/90 tracking-[0.25em] mb-3 shadow-lg">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>天罡地煞・陰陽秘境</span>
+      </div>
+
+      <h1 class="font-serif-tc text-4xl sm:text-5xl lg:text-6xl font-black tracking-[0.22em] title-gold mb-3 pl-[0.22em]">
+        隱世高人
+      </h1>
+      <p class="text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto tracking-wider leading-relaxed">
+        四方玄修坐鎮明堂，執掌魔方、預知靈夢、三清幻境與仙田天象。點擊高人法相可參悟陰陽奧義。
+      </p>
+
+      <!-- 陰陽流轉切換器 & 抽籤推演按鈕 -->
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <!-- 靈機一動・抽籤推演 -->
+        <button id="divinationBtn" class="group relative inline-flex items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-600/80 via-yellow-500/80 to-amber-600/80 hover:from-amber-500 hover:to-yellow-400 text-slate-950 font-serif-tc font-bold text-sm sm:text-base tracking-widest shadow-[0_0_20px_rgba(212,175,55,0.45)] hover:shadow-[0_0_30px_rgba(246,224,156,0.75)] transition-all duration-300 active:scale-95">
+          <svg class="w-5 h-5 transition-transform duration-500 group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9"/>
+            <circle cx="12" cy="7.5" r="1" fill="currentColor"/>
+            <circle cx="12" cy="16.5" r="1" fill="currentColor"/>
+          </svg>
+          <span>靈機一動・抽籤推演</span>
+        </button>
+
+        <!-- 進入遊戲・念系統MT模擬器（含念氣流光與能量特效） -->
+        <a href="https://14reply.github.io/DANTAOYT/" target="_blank" rel="noopener noreferrer" class="nen-game-btn group overflow-hidden inline-flex items-center gap-2.5 px-6 py-2.5 rounded-2xl text-slate-950 font-serif-tc font-black text-sm sm:text-base tracking-widest transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95">
+          <!-- 掃光氣勁 -->
+          <span class="nen-sweep-beam"></span>
+          <!-- 懸停擴散靈氣波紋 -->
+          <span class="absolute inset-0 rounded-2xl border-2 border-white/70 opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 pointer-events-none"></span>
+
+          <!-- 念氣法陣圖示 -->
+          <span class="relative flex items-center justify-center w-6 h-6">
+            <span class="absolute inset-0 rounded-full border border-slate-950/50 border-dashed animate-spin" style="animation-duration: 6s;"></span>
+            <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <polygon points="6 4 20 12 6 20 6 4" fill="currentColor" opacity="0.3"/>
+              <polygon points="6 4 20 12 6 20 6 4"/>
+            </svg>
+          </span>
+
+          <span class="relative z-10">進入遊戲・念系統MT模擬器</span>
+
+          <!-- 閃爍靈光微粒 -->
+          <span class="nen-spark relative z-10 w-2 h-2 rounded-full bg-amber-100 shadow-[0_0_8px_#fff]"></span>
+        </a>
+      </div>
+
+      <!-- 隱世高人全景法相圖展示區 -->
+      <div class="mt-8 max-w-5xl mx-auto">
+        <div class="group relative rounded-2xl overflow-hidden border-[1.5px] border-amber-400/55 bg-slate-900/90 shadow-[0_16px_45px_-10px_rgba(0,0,0,0.9),0_0_32px_rgba(212,175,55,0.22)] transition-all duration-500 hover:border-amber-300 hover:shadow-[0_20px_55px_-10px_rgba(0,0,0,0.95),0_0_40px_rgba(246,224,156,0.38)]">
+          <!-- 內框流金細線 -->
+          <div class="absolute inset-2 border border-amber-200/25 rounded-xl pointer-events-none z-20"></div>
+          <!-- 頂部青玉寶珠裝飾 -->
+          <div class="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-emerald-200 via-teal-400 to-emerald-700 border border-amber-200/80 shadow-[0_0_12px_rgba(52,211,153,0.95)]"></div>
+
+          <div class="relative overflow-hidden bg-slate-950">
+            <img
+              src="https://lh3.googleusercontent.com/pw/AP1GczMGeDkOzHD82cXq9sgNNXVSuRrcL3_qz1jc1G9gyiNpxvdZ7cKIkKTWU5Nng9UCOar50Ibp1RzFli-fbz2efOGSbkPkATVWepwYg3bUvM95ZbsiO1I=w2400"
+              alt="隱世高人全景法相圖"
+              referrerpolicy="no-referrer"
+              class="w-full h-auto max-h-[540px] object-contain mx-auto transition-transform duration-700 group-hover:scale-[1.015]"
+            />
+            <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent pointer-events-none"></div>
+          </div>
+
+          <div class="relative z-20 px-4 py-2.5 bg-slate-950/95 border-t border-amber-500/25 flex items-center justify-between text-xs text-amber-200/85 tracking-widest">
+            <span class="inline-flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span>隱世高人・四象聚首法相圖</span>
+            </span>
+            <span class="text-slate-400 hidden sm:inline">天罡地煞・明堂演道</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4位隱世高人卡牌並排區（桌面4欄並排，平板2欄，手機可橫向滑動或垂直切換） -->
+    <div class="flex justify-end mb-3 sm:hidden">
+      <button id="layoutToggleBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-900/80 border border-amber-400/30 text-amber-200 flex items-center gap-1.5">
+        <span id="layoutToggleText">切換為垂直堆疊</span>
+      </button>
+    </div>
+
+    <main id="cardsContainer" class="cards-scroll flex sm:grid sm:grid-cols-2 xl:grid-cols-4 gap-5 lg:gap-6 overflow-x-auto sm:overflow-visible pb-4 sm:pb-0 snap-x snap-mandatory relative">
+      <!-- 由 JavaScript 動態渲染 4 張高人法相卡牌與串連太極徽記 -->
+    </main>
+
+    <!-- 底部玄機註腳與陰陽狀態切換器 -->
+    <footer class="mt-10 text-center flex flex-col items-center justify-center gap-5">
+      <div class="text-xs text-slate-500 tracking-widest flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6">
+        <span>四象歸元・明堂演道</span>
+        <span class="hidden sm:inline text-amber-500/40">◆</span>
+        <span>點擊任意高人卡牌開啟「法相詳解與陰陽推演」</span>
+      </div>
+
+      <!-- 陰陽狀態切換器 -->
+      <div id="realmSwitcher" class="inline-flex flex-wrap justify-center items-center p-1.5 rounded-2xl bg-slate-900/85 border border-amber-500/35 backdrop-blur-md shadow-xl gap-1">
+        <button data-mode="all" class="realm-btn active px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-300 bg-gradient-to-r from-amber-500/30 to-amber-300/20 text-amber-200 border border-amber-400/50 shadow">
+          ☯ 陰陽全覽
+        </button>
+        <button data-mode="yang" class="realm-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-amber-200 transition-all duration-300 border border-transparent">
+          ☀ 陽極顯化
+        </button>
+        <button data-mode="yin" class="realm-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-indigo-200 transition-all duration-300 border border-transparent">
+          ☽ 陰極內觀
+        </button>
+        <button data-mode="harmony" class="realm-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-emerald-200 transition-all duration-300 border border-transparent">
+          ✦ 陰陽合一
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 法相詳解 / 陰陽推演 懸浮視窗 Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md opacity-0 transition-opacity duration-300">
+    <div id="detailModalBox" class="relative w-full max-w-2xl rounded-3xl bg-gradient-to-b from-slate-900 via-[#0d1323] to-slate-950 border-2 border-amber-400/60 shadow-[0_0_50px_rgba(212,175,55,0.28)] overflow-hidden transform scale-95 transition-transform duration-300">
+      <!-- 頂部流金裝飾條 -->
+      <div class="h-1.5 w-full bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
+
+      <!-- 關閉按鈕 -->
+      <button id="closeDetailModal" aria-label="關閉視窗" class="absolute top-4 right-4 z-30 w-9 h-9 rounded-full bg-slate-800/80 hover:bg-amber-500/20 border border-amber-400/40 text-amber-200 flex items-center justify-center transition-colors">
+        ✕
+      </button>
+
+      <div id="detailModalContent" class="p-6 sm:p-8 max-h-[88vh] overflow-y-auto">
+        <!-- 動態填入高人詳解內容 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 靈機一動・抽籤推演 結果懸浮視窗 -->
+  <div id="oracleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md opacity-0 transition-opacity duration-300">
+    <div id="oracleModalBox" class="relative w-full max-w-lg rounded-3xl bg-gradient-to-b from-slate-900 via-[#0e1526] to-slate-950 border-2 border-emerald-400/60 shadow-[0_0_50px_rgba(56,229,178,0.25)] p-6 sm:p-8 text-center transform scale-95 transition-transform duration-300">
+      <button id="closeOracleModal" aria-label="關閉籤詩" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800/80 hover:bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 flex items-center justify-center transition-colors">
+        ✕
+      </button>
+
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs tracking-widest mb-4">
+        <span>✦ 天機感應・高人賜箴 ✦</span>
+      </div>
+
+      <div id="oracleContent">
+        <!-- 動態填入抽籤結果 -->
+      </div>
+
+      <div class="mt-6 flex justify-center gap-3">
+        <button id="reDrawBtn" class="px-5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-sm font-medium transition-all">
+          再演一卦
+        </button>
+        <button id="confirmOracleBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500/80 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition-all">
+          領受法旨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 四位隱世高人完整設定資料與動態 SVG 法相繪製
+     */
+    const hiddenMasters = [
+      {
+        id: 'isa',
+        order: '第一位隱世高人',
+        name: 'ISA・伊薩能量庫',
+        gender: '男相玄修',
+        domain: '24「魔」方',
+        accentColor: '#a855f7', // 紫電雷光
+        badgeText: 'text-purple-200 bg-purple-950/70 border-purple-400/40',
+        glowStyle: 'from-purple-900/55 via-indigo-950/65 to-slate-950',
+        abilities: {
+          all: '陰陽之道、轉化對決明堂中的風風雨雨。',
+          yang: '【陽極・破陣】執掌24魔方陽面矩陣，以紫電陽雷震懾明堂紛擾，化險為夷。',
+          yin: '【陰極・納氣】運轉太極陰極能量庫，吸納明堂風雨之濁氣，靜極生慧。',
+          harmony: '【陰陽合一・乾坤逆轉】24魔方與陰陽靈球共鳴，風雨皆化為護身罡氣，立於不敗之地。'
+        },
+        lore: '隱居於星辰雷池之畔，身著紫金玄袍，左手托陰陽太極靈球，右手御旋轉24魔方。世間明堂風雲變幻、是非風雨，皆在其方寸魔方流轉間重組化解。',
+        mantra: '「方寸之間藏乾坤，風雨過處見明堂。」',
+        oracleVerses: [
+          '眼前風雨看似紛亂，實為局勢重組之契機；轉動心中魔方，換個角度即見破局之門。',
+          '明堂之中暗流湧動，切忌隨波逐流。守住內心太極平衡，外在紛擾自會不攻自破。'
+        ],
+        // 客製化動態 SVG 法相：紫金玄袍男性高人 + 旋轉24魔方 + 陰陽靈球 + 紫電雷光
+        renderArtwork: () => `
+          <svg viewBox="0 0 320 380" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="isaBg" cx="50%" cy="38%" r="65%">
+                <stop offset="0%" stop-color="#581c87" stop-opacity="0.9"/>
+                <stop offset="55%" stop-color="#1e1b4b" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#090d16" stop-opacity="1"/>
+              </radialGradient>
+              <linearGradient id="isaRobe" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3b0764"/>
+                <stop offset="50%" stop-color="#1f1035"/>
+                <stop offset="100%" stop-color="#0f071c"/>
+              </linearGradient>
+              <linearGradient id="goldTrim" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#b45309"/>
+                <stop offset="50%" stop-color="#fde68a"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+              <filter id="purpleGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <rect width="320" height="380" fill="url(#isaBg)"/>
+
+            <!-- 背景大太極月輪 -->
+            <circle cx="160" cy="115" r="76" fill="none" stroke="#e9d5ff" stroke-width="1.2" opacity="0.35"/>
+            <path d="M160,45 A70,70 0 1,1 160,185 A35,35 0 1,1 160,115 A35,35 0 1,0 160,45 Z" fill="#f3e8ff" opacity="0.14"/>
+
+            <!-- 紫電雷光弧線 -->
+            <g stroke="#d8b4fe" stroke-width="1.8" fill="none" filter="url(#purpleGlow)" opacity="0.85">
+              <polyline points="25,40 55,75 40,95 75,140"/>
+              <polyline points="295,45 262,82 280,104 242,145"/>
+              <polyline points="35,240 68,265 52,290 82,320"/>
+              <polyline points="285,235 252,262 270,285 235,315"/>
+            </g>
+
+            <!-- 男性高人剪影與紫金玄袍 -->
+            <!-- 長髮 -->
+            <path d="M128,100 C115,150 112,230 105,310 L215,310 C208,230 205,150 192,100 Z" fill="#0d0914"/>
+            <!-- 髮冠 -->
+            <rect x="151" y="54" width="18" height="14" rx="2" fill="url(#goldTrim)"/>
+            <line x1="142" y1="62" x2="178" y2="62" stroke="#fde68a" stroke-width="2"/>
+
+            <!-- 臉部輪廓（英挺俊朗） -->
+            <path d="M141,76 C141,62 179,62 179,76 L177,102 C175,115 166,121 160,121 C154,121 145,115 143,102 Z" fill="#f3d5c0"/>
+            <!-- 劍眉與深邃雙眼 -->
+            <path d="M146,85 L156,87 M174,85 L164,87" stroke="#1e1b4b" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="151" cy="91" r="1.8" fill="#1e1b4b"/>
+            <circle cx="169" cy="91" r="1.8" fill="#1e1b4b"/>
+            <path d="M156,108 Q160,110 164,108" stroke="#b97a63" stroke-width="1.3" fill="none"/>
+
+            <!-- 紫金玄袍與廣袖 -->
+            <path d="M136,122 L184,122 L238,195 L220,235 L195,205 L208,365 L112,365 L125,205 L100,235 L82,195 Z" fill="url(#isaRobe)" stroke="url(#goldTrim)" stroke-width="1.6"/>
+            <!-- 交領與腰封 -->
+            <path d="M142,122 L168,162 M178,122 L152,162" stroke="url(#goldTrim)" stroke-width="2.2"/>
+            <rect x="132" y="188" width="56" height="14" rx="3" fill="#4c1d95" stroke="url(#goldTrim)" stroke-width="1.5"/>
+            <!-- 袍擺太極紋 -->
+            <circle cx="160" cy="268" r="22" fill="none" stroke="url(#goldTrim)" stroke-width="1.3" opacity="0.8"/>
+            <path d="M160,246 A22,22 0 1,1 160,290 A11,11 0 1,1 160,268 A11,11 0 1,0 160,246 Z" fill="#fde68a" opacity="0.5"/>
+
+            <!-- 雙手舉起 -->
+            <circle cx="84" cy="186" r="8" fill="#f3d5c0"/>
+            <circle cx="236" cy="186" r="8" fill="#f3d5c0"/>
+
+            <!-- 左手上方：懸浮旋轉 24 魔方 -->
+            <g class="float-anim" filter="url(#purpleGlow)">
+              <polygon points="76,115 104,100 132,115 104,130" fill="#7e22ce" stroke="#f3e8ff" stroke-width="1.2"/>
+              <polygon points="76,115 104,130 104,162 76,147" fill="#4c1d95" stroke="#d8b4fe" stroke-width="1.2"/>
+              <polygon points="132,115 104,130 104,162 132,147" fill="#3b0764" stroke="#d8b4fe" stroke-width="1.2"/>
+              <!-- 魔方網格線 -->
+              <line x1="90" y1="107.5" x2="118" y2="122.5" stroke="#fde68a" stroke-width="0.9"/>
+              <line x1="118" y1="107.5" x2="90" y2="122.5" stroke="#fde68a" stroke-width="0.9"/>
+              <line x1="90" y1="122.5" x2="90" y2="154.5" stroke="#fde68a" stroke-width="0.9"/>
+              <line x1="118" y1="122.5" x2="118" y2="154.5" stroke="#fde68a" stroke-width="0.9"/>
+              <line x1="76" y1="131" x2="104" y2="146" stroke="#fde68a" stroke-width="0.9"/>
+              <line x1="132" y1="131" x2="104" y2="146" stroke="#fde68a" stroke-width="0.9"/>
+            </g>
+
+            <!-- 右手上方：陰陽太極靈球 -->
+            <g class="float-anim" style="animation-delay: 1.2s;" filter="url(#purpleGlow)">
+              <circle cx="242" cy="136" r="24" fill="#0f172a" stroke="#fde68a" stroke-width="1.6"/>
+              <path d="M242,112 A24,24 0 1,1 242,160 A12,12 0 1,1 242,136 A12,12 0 1,0 242,112 Z" fill="#fef3c7"/>
+              <circle cx="242" cy="124" r="3.5" fill="#0f172a"/>
+              <circle cx="242" cy="148" r="3.5" fill="#fef3c7"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'dorisa',
+        order: '第二位隱世高人',
+        name: 'Dorisa・素紙手化心也',
+        gender: '女相靈修',
+        domain: '靈氣預知「夢」',
+        accentColor: '#2dd4bf', // 青玉靈光
+        badgeText: 'text-teal-200 bg-teal-950/70 border-teal-400/40',
+        glowStyle: 'from-teal-900/55 via-cyan-950/65 to-slate-950',
+        abilities: {
+          all: '陽36天罡身外幻境的夢、陰72地身內幻境的夢、陰陽轉化對決108種紅塵預知夢。',
+          yang: '【陽36天罡】推演身外紅塵趨勢與外境機緣，於清夢中洞見未來三十六重天象變局。',
+          yin: '【陰72地煞】潛入身內心識幽微處，照見七十二種執念心魔，素紙一揮化心無痕。',
+          harmony: '【108種紅塵預知夢】天罡地煞夢境交融，萬千紅塵因果皆化為掌中靈珠清輝。'
+        },
+        lore: '一襲青白廣袖仙裙，素手纖纖捧著散發溫潤青光的「夢」字靈珠。背後浮現天罡地煞重重幻影，能以一張素紙映照人心，於夢境輪轉間預知一百零八種紅塵變數。',
+        mantra: '「素紙無墨映千心，一珠清夢照紅塵。」',
+        oracleVerses: [
+          '心中所念之夢並非虛妄，乃靈氣預警之兆。靜心澄慮，直覺自會指引最清明的方向。',
+          '身外幻境雖繁，唯守住本心素紙不染塵埃，方能看清百零八種局勢背後的真相。'
+        ],
+        // 客製化動態 SVG 法相：青白仙裙女性高人 + 雙手捧「夢」字青光靈珠 + 背後天罡地煞重影光環
+        renderArtwork: () => `
+          <svg viewBox="0 0 320 380" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="dorisaBg" cx="50%" cy="40%" r="65%">
+                <stop offset="0%" stop-color="#115e59" stop-opacity="0.88"/>
+                <stop offset="55%" stop-color="#0f2942" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#070b14" stop-opacity="1"/>
+              </radialGradient>
+              <linearGradient id="celadonDress" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ecfdf5"/>
+                <stop offset="45%" stop-color="#99f6e4"/>
+                <stop offset="100%" stop-color="#134e4a"/>
+              </linearGradient>
+              <radialGradient id="dreamOrb" cx="40%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="45%" stop-color="#5eead4"/>
+                <stop offset="100%" stop-color="#0d9488"/>
+              </radialGradient>
+              <filter id="tealGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="6" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <rect width="320" height="380" fill="url(#dorisaBg)"/>
+
+            <!-- 背後天罡地煞夢境法陣光環 -->
+            <g opacity="0.55">
+              <circle cx="160" cy="135" r="95" fill="none" stroke="#99f6e4" stroke-width="1.2" stroke-dasharray="6 4"/>
+              <circle cx="160" cy="135" r="76" fill="none" stroke="#fde68a" stroke-width="0.9"/>
+              <text x="152" y="34" fill="#ccfbf1" font-size="11" font-family="Noto Serif TC">天</text>
+              <text x="242" y="88" fill="#ccfbf1" font-size="11" font-family="Noto Serif TC">罡</text>
+              <text x="242" y="192" fill="#ccfbf1" font-size="11" font-family="Noto Serif TC">地</text>
+              <text x="66" y="192" fill="#ccfbf1" font-size="11" font-family="Noto Serif TC">煞</text>
+              <text x="66" y="88" fill="#ccfbf1" font-size="11" font-family="Noto Serif TC">夢</text>
+            </g>
+
+            <!-- 兩側身外幻境重影（空靈雙重分身剪影） -->
+            <g opacity="0.28">
+              <circle cx="96" cy="108" r="15" fill="#ccfbf1"/>
+              <path d="M72,135 Q96,125 120,135 L130,270 L62,270 Z" fill="#5eead4"/>
+              <circle cx="224" cy="108" r="15" fill="#ccfbf1"/>
+              <path d="M200,135 Q224,125 248,135 L258,270 L190,270 Z" fill="#5eead4"/>
+            </g>
+
+            <!-- 女性高人本尊 -->
+            <!-- 烏黑柔順長髮與玉簪花飾 -->
+            <path d="M132,95 C120,145 115,235 112,330 L208,330 C205,235 200,145 188,95 Z" fill="#0f172a"/>
+            <circle cx="140" cy="78" r="4" fill="#a7f3d0"/>
+            <circle cx="180" cy="78" r="4" fill="#a7f3d0"/>
+
+            <!-- 清麗鵝蛋臉 -->
+            <path d="M142,80 C142,64 178,64 178,80 L176,104 C174,116 166,122 160,122 C154,122 146,116 144,104 Z" fill="#fbe4d5"/>
+            <path d="M146,88 Q151,85 156,88 M164,88 Q169,85 174,88" stroke="#334155" stroke-width="1.4" fill="none"/>
+            <circle cx="151" cy="92" r="1.6" fill="#1e293b"/>
+            <circle cx="169" cy="92" r="1.6" fill="#1e293b"/>
+            <path d="M156,108 Q160,111 164,108" stroke="#e11d48" stroke-width="1.3" fill="none" opacity="0.75"/>
+
+            <!-- 青白飄逸廣袖仙裙 -->
+            <path d="M138,124 L182,124 L245,220 L225,275 L192,225 L215,370 L105,370 L128,225 L95,275 L75,220 Z" fill="url(#celadonDress)" stroke="#ccfbf1" stroke-width="1.2"/>
+            <!-- 素白披帛飄帶 -->
+            <path d="M126,130 C82,165 72,245 92,315" stroke="#ffffff" stroke-width="4" fill="none" opacity="0.55" stroke-linecap="round"/>
+            <path d="M194,130 C238,165 248,245 228,315" stroke="#ffffff" stroke-width="4" fill="none" opacity="0.55" stroke-linecap="round"/>
+
+            <!-- 雙手合捧於胸前 -->
+            <ellipse cx="160" cy="196" rx="22" ry="9" fill="#fbe4d5"/>
+
+            <!-- 掌心散發青光的「夢」字靈珠 -->
+            <g class="float-anim" filter="url(#tealGlow)">
+              <circle cx="160" cy="168" r="28" fill="url(#dreamOrb)" stroke="#ffffff" stroke-width="1.5"/>
+              <text x="160" y="177" text-anchor="middle" fill="#064e3b" font-size="24" font-weight="900" font-family="Noto Serif TC">夢</text>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'cat',
+        order: '第三位隱世高人',
+        name: 'S&D貓貓CAT',
+        gender: '女相俠修',
+        domain: '72地「境」界',
+        accentColor: '#34d399', // 墨翠林霧
+        badgeText: 'text-emerald-200 bg-emerald-950/70 border-emerald-400/40',
+        glowStyle: 'from-emerald-950/75 via-slate-900/80 to-slate-950',
+        abilities: {
+          all: '陽36個幻境、陰36個幻境、陰陽輪替身內72種三清境界。',
+          yang: '【陽36幻境】步踏先天八卦，穿梭三十六重外顯奇境，身法如貓靈動無蹤。',
+          yin: '【陰36幻境】入定七十二地煞幽境，與幽影靈貓共鳴，洞察人心潛藏之暗面。',
+          harmony: '【72種三清境界】陰陽幻境無縫輪替，於身內證得七十二種三清無上妙境。'
+        },
+        lore: '颯爽高馬尾女俠裝扮，一襲墨綠毛領勁裝英氣逼人，足踏太極八卦陣圖。身側常伴一隻通靈幽影玄貓，周身水墨雲霧繚繞，能自由穿梭於七十二重地煞幻境與三清秘界。',
+        mantra: '「足踏八卦穿雲霧，靈貓引路入三清。」',
+        oracleVerses: [
+          '困局只是表象，換個身法便能躍出迷陣。像靈貓般保持敏銳與輕盈，契機就在轉角。',
+          '外境七十二變，不如內境一念清淨。看清環境虛實後果斷出擊，自能開闢新天地。'
+        ],
+        // 客製化動態 SVG 法相：墨綠勁裝高馬尾女俠 + 腳踏八卦陣圖 + 身側幽影靈貓 + 72地煞水墨雲霧
+        renderArtwork: () => `
+          <svg viewBox="0 0 320 380" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="catBg" cx="50%" cy="35%" r="68%">
+                <stop offset="0%" stop-color="#374151" stop-opacity="0.85"/>
+                <stop offset="55%" stop-color="#111827" stop-opacity="0.96"/>
+                <stop offset="100%" stop-color="#05080f" stop-opacity="1"/>
+              </radialGradient>
+              <linearGradient id="emeraldTunic" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#065f46"/>
+                <stop offset="55%" stop-color="#064e3b"/>
+                <stop offset="100%" stop-color="#022c22"/>
+              </linearGradient>
+              <filter id="smokeBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="7"/>
+              </filter>
+            </defs>
+
+            <rect width="320" height="380" fill="url(#catBg)"/>
+
+            <!-- 背後八卦水墨光輪 -->
+            <g opacity="0.32" stroke="#d1fae5" fill="none">
+              <circle cx="160" cy="115" r="78" stroke-width="1.2"/>
+              <polygon points="160,42 212,63 233,115 212,167 160,188 108,167 87,115 108,63" stroke-width="1.4"/>
+              <circle cx="160" cy="115" r="46" stroke-width="1" stroke-dasharray="5 3"/>
+            </g>
+
+            <!-- 水墨雲霧繚繞 -->
+            <g filter="url(#smokeBlur)" opacity="0.45">
+              <ellipse cx="75" cy="180" rx="55" ry="26" fill="#9ca3af"/>
+              <ellipse cx="245" cy="150" rx="60" ry="28" fill="#6b7280"/>
+              <ellipse cx="160" cy="300" rx="115" ry="30" fill="#d1d5db"/>
+            </g>
+
+            <!-- 腳下太極八卦陣圖 -->
+            <g transform="translate(160, 326) scale(1, 0.36)">
+              <circle cx="0" cy="0" r="98" fill="#0f172a" stroke="#a7f3d0" stroke-width="3"/>
+              <circle cx="0" cy="0" r="74" fill="none" stroke="#fde68a" stroke-width="2" stroke-dasharray="12 6"/>
+              <path d="M0,-58 A58,58 0 1,1 0,58 A29,29 0 1,1 0,0 A29,29 0 1,0 0,-58 Z" fill="#f8fafc"/>
+              <circle cx="0" cy="-29" r="8" fill="#0f172a"/>
+              <circle cx="0" cy="29" r="8" fill="#f8fafc"/>
+            </g>
+
+            <!-- 身側幽影靈貓 -->
+            <g class="float-anim" transform="translate(56, 178)">
+              <!-- 貓尾 -->
+              <path d="M14,72 C-8,65 -6,38 8,32" stroke="#1f2937" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <!-- 貓身與尖耳 -->
+              <path d="M12,34 L15,16 L24,26 L34,26 L43,16 L46,34 C50,48 48,74 44,82 L14,82 C10,74 8,48 12,34 Z" fill="#111827" stroke="#6ee7b7" stroke-width="1.1"/>
+              <!-- 幽綠貓眼 -->
+              <ellipse cx="23" cy="36" rx="2.5" ry="1.6" fill="#34d399"/>
+              <ellipse cx="35" cy="36" rx="2.5" ry="1.6" fill="#34d399"/>
+            </g>
+
+            <!-- 女性高人：颯爽高馬尾俠女 -->
+            <!-- 飄揚高馬尾 -->
+            <path d="M172,62 C215,42 252,78 242,148 C232,125 215,96 184,82 Z" fill="#0f172a"/>
+            <circle cx="174" cy="64" r="5" fill="#fde68a"/>
+
+            <!-- 英氣女俠臉龐 -->
+            <path d="M142,74 C142,58 176,58 176,74 L174,98 C172,110 165,115 159,115 C153,115 146,110 144,98 Z" fill="#f5d7c6"/>
+            <!-- 颯爽眉眼 -->
+            <path d="M146,82 L155,84 M172,82 L163,84" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="151" cy="87" r="1.7" fill="#0f172a"/>
+            <circle cx="167" cy="87" r="1.7" fill="#0f172a"/>
+            <path d="M155,103 Q159,105 163,103" stroke="#be123c" stroke-width="1.3" fill="none"/>
+
+            <!-- 墨綠毛領勁裝與武俠擺姿 -->
+            <!-- 左臂出拳/蓄勢 -->
+            <path d="M138,118 L94,104 L88,116 L132,142 Z" fill="url(#emeraldTunic)" stroke="#a7f3d0" stroke-width="1.1"/>
+            <circle cx="88" cy="109" r="7" fill="#f5d7c6"/>
+            <!-- 右臂後展 -->
+            <path d="M180,122 L222,162 L212,174 L176,144 Z" fill="url(#emeraldTunic)" stroke="#a7f3d0" stroke-width="1.1"/>
+            <circle cx="218" cy="168" r="6.5" fill="#f5d7c6"/>
+
+            <!-- 上身勁裝與毛領 -->
+            <path d="M136,116 L182,116 L188,195 L132,195 Z" fill="url(#emeraldTunic)" stroke="#fde68a" stroke-width="1.2"/>
+            <path d="M134,116 Q159,132 184,116" stroke="#cbd5e1" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <!-- 束腰與飄逸下擺 -->
+            <rect x="134" y="184" width="50" height="12" rx="2" fill="#022c22" stroke="#fde68a" stroke-width="1.3"/>
+            <path d="M132,196 L112,262 L146,245 L156,315 L172,315 L172,242 L205,268 L186,196 Z" fill="#064e3b" stroke="#6ee7b7" stroke-width="1"/>
+            <!-- 俠女長靴 -->
+            <path d="M134,248 L118,318 L134,322 L150,252 Z" fill="#0f172a"/>
+            <path d="M164,248 L174,322 L190,320 L180,248 Z" fill="#0f172a"/>
+          </svg>
+        `
+      },
+      {
+        id: 'miyu',
+        order: '第四位隱世高人',
+        name: '米魚・游來游去',
+        gender: '女相水仙',
+        domain: '36天罡「幻」象',
+        accentColor: '#38bdf8', // 星河水藍
+        badgeText: 'text-sky-200 bg-sky-950/70 border-sky-400/40',
+        glowStyle: 'from-sky-900/60 via-blue-950/70 to-slate-950',
+        abilities: {
+          all: '陽6個時辰、陰6個時辰、陰陽交替日常身外36種仙田幻象。',
+          yang: '【陽6個時辰】白晝六時辰沐浴日精，金魚躍浪，顯化生機勃勃之仙田豐饒幻象。',
+          yin: '【陰6個時辰】黑夜六時辰吸納星輝，青魚潛淵，於靜謐日常中滋養靈脈生機。',
+          harmony: '【36種仙田幻象】晝夜十二時辰陰陽流轉，萬物皆成自在悠游的三十六重仙田妙景。'
+        },
+        lore: '身著水藍廣袖流仙裙的空靈女子，長髮如墨瀑隨水波輕揚。周身環繞金色與青色雙生靈魚悠游，星光與水波交織流轉，於尋常十二時辰中化出三十六種仙田幻象。',
+        mantra: '「晝夜六時隨波轉，金青雙魚戲仙田。」',
+        oracleVerses: [
+          '凡事不必強求速成，順應晝夜時辰之節奏，如魚得水般自在悠游，福澤自會盈滿仙田。',
+          '日常瑣碎之中藏有天罡妙象，放寬心懷隨順因緣，眼前自有柳暗花明之景。'
+        ],
+        // 客製化動態 SVG 法相：水藍廣袖仙裙女性高人 + 長髮飄逸 + 金色與青色靈魚游動 + 星光水波
+        renderArtwork: () => `
+          <svg viewBox="0 0 320 380" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="miyuBg" cx="50%" cy="38%" r="68%">
+                <stop offset="0%" stop-color="#0369a1" stop-opacity="0.85"/>
+                <stop offset="55%" stop-color="#0c1e38" stop-opacity="0.96"/>
+                <stop offset="100%" stop-color="#050912" stop-opacity="1"/>
+              </radialGradient>
+              <linearGradient id="aquaDress" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e0f2fe"/>
+                <stop offset="45%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#1e3a8a"/>
+              </linearGradient>
+              <linearGradient id="goldKoi" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="60%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+              <linearGradient id="cyanKoi" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ccfbf1"/>
+                <stop offset="60%" stop-color="#2dd4bf"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+              <filter id="starGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <rect width="320" height="380" fill="url(#miyuBg)"/>
+
+            <!-- 星光水波軌道 -->
+            <g fill="none" stroke="#fde68a" opacity="0.5">
+              <ellipse cx="160" cy="180" rx="115" ry="70" transform="rotate(-24 160 180)" stroke-width="1.2" stroke-dasharray="8 5"/>
+              <ellipse cx="160" cy="195" rx="108" ry="62" transform="rotate(20 160 195)" stroke="#7dd3fc" stroke-width="1.2"/>
+            </g>
+
+            <!-- 閃爍星點 -->
+            <g fill="#fef08a" filter="url(#starGlow)">
+              <circle cx="62" cy="74" r="2.2"/>
+              <circle cx="255" cy="68" r="2.5"/>
+              <circle cx="48" cy="175" r="2"/>
+              <circle cx="272" cy="160" r="2.2"/>
+              <circle cx="88" cy="275" r="2"/>
+              <circle cx="242" cy="285" r="2.5"/>
+            </g>
+
+            <!-- 女性高人：水藍廣袖仙裙、長髮飄逸 -->
+            <!-- 飄逸長髮 -->
+            <path d="M132,90 C110,145 96,225 84,320 L226,320 C216,230 206,145 188,90 Z" fill="#090d1a"/>
+            <!-- 髮間銀藍步搖 -->
+            <circle cx="178" cy="78" r="3.5" fill="#bae6fd"/>
+            <line x1="178" y1="81" x2="182" y2="96" stroke="#fde68a" stroke-width="1.2"/>
+
+            <!-- 溫婉臉龐 -->
+            <path d="M142,76 C142,60 176,60 176,76 L174,100 C172,112 165,118 159,118 C153,118 146,112 144,100 Z" fill="#fbe4d5"/>
+            <path d="M146,85 Q151,82 156,85 M162,85 Q167,82 172,85" stroke="#1e293b" stroke-width="1.4" fill="none"/>
+            <circle cx="151" cy="89" r="1.6" fill="#0f172a"/>
+            <circle cx="167" cy="89" r="1.6" fill="#0f172a"/>
+            <path d="M155,105 Q159,108 163,105" stroke="#e11d48" stroke-width="1.3" fill="none" opacity="0.75"/>
+
+            <!-- 水藍廣袖仙裙 -->
+            <path d="M138,120 L180,120 L244,212 L218,262 L188,215 L212,370 L108,370 L132,215 L102,262 L76,212 Z" fill="url(#aquaDress)" stroke="#bae6fd" stroke-width="1.2"/>
+            <!-- 金絲腰封與水波絲帶 -->
+            <rect x="137" y="176" width="44" height="12" rx="3" fill="#1d4ed8" stroke="#fde68a" stroke-width="1.4"/>
+            <path d="M148,188 C138,235 135,295 142,355" stroke="#fde68a" stroke-width="1.5" fill="none" opacity="0.7"/>
+            <path d="M170,188 C180,235 182,295 174,355" stroke="#fde68a" stroke-width="1.5" fill="none" opacity="0.7"/>
+
+            <!-- 左側游動金色靈魚 -->
+            <g class="float-anim" transform="translate(52, 132) rotate(-25)" filter="url(#starGlow)">
+              <path d="M0,12 Q22,0 44,12 Q22,24 0,12 Z" fill="url(#goldKoi)"/>
+              <path d="M42,12 L58,2 L52,12 L58,22 Z" fill="#fde047" opacity="0.85"/>
+              <path d="M18,5 Q26,-6 34,7" fill="#fef08a" opacity="0.75"/>
+            </g>
+
+            <!-- 右側游動金色靈魚 -->
+            <g class="float-anim" style="animation-delay: 1s;" transform="translate(212, 224) rotate(-18)" filter="url(#starGlow)">
+              <path d="M0,13 Q24,0 48,13 Q24,26 0,13 Z" fill="url(#goldKoi)"/>
+              <path d="M46,13 L64,2 L57,13 L64,24 Z" fill="#fde047" opacity="0.85"/>
+            </g>
+
+            <!-- 下方環繞青色靈魚 -->
+            <g class="float-anim" style="animation-delay: 1.8s;" transform="translate(68, 286) rotate(16)" filter="url(#starGlow)">
+              <path d="M0,12 Q25,0 50,12 Q25,24 0,12 Z" fill="url(#cyanKoi)"/>
+              <path d="M0,12 L-18,1 L-11,12 L-18,23 Z" fill="#99f6e4" opacity="0.85"/>
+            </g>
+          </svg>
+        `
+      }
+    ];
+
+    let currentRealm = 'all';
+    let isVerticalMobile = false;
+
+    const cardsContainer = document.getElementById('cardsContainer');
+    const detailModal = document.getElementById('detailModal');
+    const detailModalBox = document.getElementById('detailModalBox');
+    const detailModalContent = document.getElementById('detailModalContent');
+    const oracleModal = document.getElementById('oracleModal');
+    const oracleModalBox = document.getElementById('oracleModalBox');
+    const oracleContent = document.getElementById('oracleContent');
+
+    /**
+     * 渲染四位隱世高人卡牌與卡牌間的太極串連徽記
+     */
+    function renderCards() {
+      cardsContainer.innerHTML = hiddenMasters.map((master, index) => {
+        const abilityText = master.abilities[currentRealm] || master.abilities.all;
+        const realmTag = {
+          all: '全覽',
+          yang: '陽極',
+          yin: '陰極',
+          harmony: '合一'
+        }[currentRealm];
+
+        return `
+          <article
+            onclick="openMasterDetail('${master.id}')"
+            class="master-card group cursor-pointer rounded-2xl overflow-hidden flex flex-col justify-between min-w-[280px] sm:min-w-0 snap-center select-none"
+          >
+            <!-- 頂部青玉鑲嵌點 -->
+            <div class="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-emerald-200 via-teal-400 to-emerald-700 border border-amber-200/80 shadow-[0_0_10px_rgba(52,211,153,0.9)]"></div>
+
+            <!-- 角色立繪區 -->
+            <div class="relative h-[300px] sm:h-[325px] w-full overflow-hidden bg-gradient-to-b ${master.glowStyle}">
+              <div class="w-full h-full transition-transform duration-700 group-hover:scale-105">
+                ${master.renderArtwork()}
+              </div>
+
+              <!-- 底部漸層融合遮罩 -->
+              <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0b0f1a] via-[#0b0f1a]/80 to-transparent pointer-events-none"></div>
+
+              <!-- 序位與陰陽狀態標籤 -->
+              <div class="absolute top-4 left-4 right-4 flex items-center justify-between z-20 pointer-events-none">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-950/75 text-amber-200/90 border border-amber-400/30 backdrop-blur-sm">
+                  ${master.order}
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${master.badgeText} backdrop-blur-sm">
+                  ${realmTag}
+                </span>
+              </div>
+
+              <!-- 中央發光青玉太極靈珠（交界處裝飾） -->
+              <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 z-30 w-11 h-11 rounded-full p-0.5 bg-gradient-to-b from-amber-200 via-amber-500 to-amber-800 shadow-lg">
+                <div class="w-full h-full rounded-full bg-gradient-to-br from-emerald-200 via-teal-400 to-emerald-800 jade-orb flex items-center justify-center">
+                  <svg class="w-6 h-6 text-emerald-950/80" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2a10 10 0 1 0 0 20 5 5 0 1 1 0-10 5 5 0 1 0 0-10zm0 3.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0 10a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- 下方名號與能力銘文區 -->
+            <div class="relative pt-8 pb-6 px-5 flex-1 flex flex-col justify-between bg-[#0b0f1a]">
+              <div>
+                <h2 class="font-serif-tc text-xl sm:text-[22px] font-bold text-center text-amber-100 group-hover:text-amber-300 transition-colors tracking-wide mb-3">
+                  ${master.name}
+                </h2>
+
+                <div class="flex items-center justify-center gap-2 mb-3">
+                  <span class="h-[1px] w-6 bg-gradient-to-r from-transparent to-amber-400/60"></span>
+                  <p class="text-xs sm:text-sm font-semibold text-amber-300 tracking-wider">
+                    主教：${master.domain}
+                  </p>
+                  <span class="h-[1px] w-6 bg-gradient-to-l from-transparent to-amber-400/60"></span>
+                </div>
+
+                <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed text-justify">
+                  <span class="text-amber-200/90 font-medium">能力：</span>${abilityText}
+                </p>
+              </div>
+
+              <!-- 底部互動提示 -->
+              <div class="mt-4 pt-3 border-t border-amber-500/15 flex items-center justify-between text-[11px] text-amber-300/75 group-hover:text-amber-200 transition-colors">
+                <span>${master.gender}</span>
+                <span class="inline-flex items-center gap-1">
+                  參悟法相
+                  <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 開啟高人「法相詳解 / 陰陽推演」懸浮視窗
+     */
+    function openMasterDetail(masterId) {
+      const master = hiddenMasters.find(m => m.id === masterId);
+      if (!master) return;
+
+      detailModalContent.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <!-- 左側立繪預覽 -->
+          <div class="md:col-span-5 rounded-2xl overflow-hidden border border-amber-400/40 shadow-xl h-[280px] sm:h-[320px] relative">
+            ${master.renderArtwork()}
+            <div class="absolute bottom-3 inset-x-3 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-amber-400/30 text-center">
+              <p class="font-serif-tc text-xs text-amber-200 tracking-widest">${master.mantra}</p>
+            </div>
+          </div>
+
+          <!-- 右側陰陽推演詳解 -->
+          <div class="md:col-span-7 space-y-4">
+            <div>
+              <div class="inline-flex items-center gap-2 text-xs text-emerald-300 mb-1">
+                <span>${master.order}</span>
+                <span>•</span>
+                <span>${master.gender}</span>
+              </div>
+              <h3 class="font-serif-tc text-2xl sm:text-3xl font-bold text-amber-100 tracking-wide">
+                ${master.name}
+              </h3>
+              <p class="text-sm text-amber-300 font-medium mt-1">
+                主教領域：${master.domain}
+              </p>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+              ${master.lore}
+            </p>
+
+            <!-- 陰陽三態法門解析 -->
+            <div class="space-y-2.5">
+              <h4 class="font-serif-tc text-sm font-bold text-amber-200 tracking-wider">☯ 陰陽流轉・三重法門</h4>
+
+              <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs sm:text-[13px] text-amber-100/95 leading-relaxed">
+                ${master.abilities.yang}
+              </div>
+
+              <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-400/30 text-xs sm:text-[13px] text-indigo-100/95 leading-relaxed">
+                ${master.abilities.yin}
+              </div>
+
+              <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/35 text-xs sm:text-[13px] text-emerald-100/95 leading-relaxed">
+                ${master.abilities.harmony}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      detailModal.classList.remove('hidden');
+      detailModal.classList.add('flex');
+      requestAnimationFrame(() => {
+        detailModal.classList.remove('opacity-0');
+        detailModalBox.classList.remove('scale-95');
+        detailModalBox.classList.add('scale-100');
+      });
+    }
+
+    function closeDetail() {
+      detailModal.classList.add('opacity-0');
+      detailModalBox.classList.remove('scale-100');
+      detailModalBox.classList.add('scale-95');
+      setTimeout(() => {
+        detailModal.classList.add('hidden');
+        detailModal.classList.remove('flex');
+      }, 280);
+    }
+
+    /**
+     * 靈機一動・抽籤推演
+     */
+    function triggerDivination() {
+      const btn = document.getElementById('divinationBtn');
+      btn.classList.add('shaking');
+      setTimeout(() => btn.classList.remove('shaking'), 500);
+
+      const master = hiddenMasters[Math.floor(Math.random() * hiddenMasters.length)];
+      const verse = master.oracleVerses[Math.floor(Math.random() * master.oracleVerses.length)];
+      const states = ['陽極・破局卦', '陰極・靜觀卦', '陰陽合一・圓融卦'];
+      const hexagram = states[Math.floor(Math.random() * states.length)];
+
+      oracleContent.innerHTML = `
+        <div class="w-24 h-24 mx-auto rounded-full overflow-hidden border-2 border-amber-300 shadow-[0_0_25px_rgba(246,224,156,0.45)] mb-4">
+          ${master.renderArtwork()}
+        </div>
+        <p class="text-xs text-amber-300 tracking-widest mb-1">${master.order} 降臨指點</p>
+        <h3 class="font-serif-tc text-2xl font-bold text-amber-100 mb-2">${master.name}</h3>
+        <div class="inline-block px-3 py-1 rounded-lg bg-slate-800/90 border border-amber-500/30 text-xs text-amber-200 mb-4">
+          卦象：${hexagram}（主教：${master.domain}）
+        </div>
+        <blockquote class="p-4 rounded-2xl bg-slate-950/80 border border-emerald-400/30 text-sm sm:text-base text-slate-200 leading-relaxed font-serif-tc">
+          「${verse}」
+        </blockquote>
+        <p class="mt-3 text-xs text-emerald-300/80 tracking-wider">${master.mantra}</p>
+      `;
+
+      oracleModal.classList.remove('hidden');
+      oracleModal.classList.add('flex');
+      requestAnimationFrame(() => {
+        oracleModal.classList.remove('opacity-0');
+        oracleModalBox.classList.remove('scale-95');
+        oracleModalBox.classList.add('scale-100');
+      });
+    }
+
+    function closeOracle() {
+      oracleModal.classList.add('opacity-0');
+      oracleModalBox.classList.remove('scale-100');
+      oracleModalBox.classList.add('scale-95');
+      setTimeout(() => {
+        oracleModal.classList.add('hidden');
+        oracleModal.classList.remove('flex');
+      }, 280);
+    }
+
+    /**
+     * 事件綁定
+     */
+    // 陰陽流轉狀態切換
+    document.querySelectorAll('.realm-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.realm-btn').forEach(b => {
+          b.className = 'realm-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-amber-200 transition-all duration-300 border border-transparent';
+        });
+        btn.className = 'realm-btn active px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-300 bg-gradient-to-r from-amber-500/30 to-amber-300/20 text-amber-200 border border-amber-400/50 shadow';
+
+        currentRealm = btn.dataset.mode;
+        document.body.setAttribute('data-realm', currentRealm);
+        renderCards();
+      });
+    });
+
+    // 手機版排列切換（水平滑動 / 垂直堆疊）
+    const layoutToggleBtn = document.getElementById('layoutToggleBtn');
+    const layoutToggleText = document.getElementById('layoutToggleText');
+    layoutToggleBtn.addEventListener('click', () => {
+      isVerticalMobile = !isVerticalMobile;
+      if (isVerticalMobile) {
+        cardsContainer.classList.remove('flex', 'overflow-x-auto', 'snap-x');
+        cardsContainer.classList.add('grid', 'grid-cols-1');
+        layoutToggleText.textContent = '切換為橫向滑動';
+      } else {
+        cardsContainer.classList.add('flex', 'overflow-x-auto', 'snap-x');
+        cardsContainer.classList.remove('grid', 'grid-cols-1');
+        layoutToggleText.textContent = '切換為垂直堆疊';
+      }
+    });
+
+    // 彈窗控制
+    document.getElementById('closeDetailModal').addEventListener('click', closeDetail);
+    detailModal.addEventListener('click', (e) => { if (e.target === detailModal) closeDetail(); });
+
+    document.getElementById('divinationBtn').addEventListener('click', triggerDivination);
+    document.getElementById('reDrawBtn').addEventListener('click', triggerDivination);
+    document.getElementById('closeOracleModal').addEventListener('click', closeOracle);
+    document.getElementById('confirmOracleBtn').addEventListener('click', closeOracle);
+    oracleModal.addEventListener('click', (e) => { if (e.target === oracleModal) closeOracle(); });
+
+    // ESC 鍵關閉彈窗
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDetail();
+        closeOracle();
+      }
+    });
+
+    /**
+     * 背景星塵粒子特效 Canvas
+     */
+    function initStarfield() {
+      const canvas = document.getElementById('starfieldCanvas');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = Array.from({ length: 75 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.6 + 0.4,
+          alpha: Math.random(),
+          speed: Math.random() * 0.012 + 0.004,
+          driftY: -(Math.random() * 0.18 + 0.05),
+          color: Math.random() > 0.35 ? '253, 230, 138' : '94, 234, 212'
+        }));
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          s.alpha += s.speed;
+          if (s.alpha > 1 || s.alpha < 0.15) s.speed = -s.speed;
+          s.y += s.driftY;
+          if (s.y < 0) s.y = canvas.height;
+
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${s.color}, ${s.alpha})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      animate();
+    }
+
+    // 初始化渲染
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCards();
+      initStarfield();
+    });
+  </script>
+</body>
+</html>
